@@ -21,12 +21,9 @@ import java.net.InetAddress;
 import java.net.Socket;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
-import java.security.cert.X509Certificate;
 
 import javax.net.SocketFactory;
 import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,18 +35,9 @@ public class SkipSSLCheckSocketFactory extends SocketFactory {
     private static SocketFactory skipSSLCheckFactory = null;
 
     static {
-        final TrustManager[] noOpTrustManagers = new TrustManager[]{
-                new X509TrustManager() {
-                    public X509Certificate[] getAcceptedIssuers() { return null; }
-
-                    public void checkClientTrusted(X509Certificate[] c, String a) { }
-
-                    public void checkServerTrusted(X509Certificate[] c, String a) { }
-                }};
-
         try {
-            final SSLContext context = SSLContext.getInstance("SSL");
-            context.init(null, noOpTrustManagers, new SecureRandom());
+            final SSLContext context = SSLContext.getInstance("TLS");
+            context.init(null, null, new SecureRandom());
             skipSSLCheckFactory = context.getSocketFactory();
         } catch (GeneralSecurityException e) {
             log.warn("SSL exception", e);
